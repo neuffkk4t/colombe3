@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=14">
 <style>.ic{stroke:url(#gold);fill:rgba(240,200,120,.16);stroke-width:1.5}</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"RealEstateAgent","name":"BÂTIR S.A","url":"https://batir-sa.ci","telephone":"+2252722545165","email":"contact@batir-sa.ci","address":{"@type":"PostalAddress","streetAddress":"Cocody, Riviera 3, Jacques Prévert","addressLocality":"Abidjan","addressCountry":"CI"}}</script>
 <script src="assets/config.js"></script>
@@ -376,26 +376,28 @@
     <div id="formwrap">
       <form id="lead" novalidate>
         <div class="fld full"><label for="nom">Nom et prénom <i>*</i></label><input id="nom" name="nom" type="text" autocomplete="name" required><div class="err" id="e-nom" role="alert"></div></div>
-        <div class="fld"><label for="tel">Téléphone <i>*</i></label><input id="tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07 00 00 00 00" required><div class="err" id="e-tel" role="alert"></div></div>
+        <div class="fld"><label for="tel">Téléphone</label><input id="tel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07 00 00 00 00" required><div class="err" id="e-tel" role="alert"></div></div>
         <div class="fld"><label for="mail">Email</label><input id="mail" name="email" type="email" autocomplete="email"><div class="err" id="e-mail" role="alert"></div></div>
+        <p class="hint">Indiquez au moins un numéro de téléphone ou une adresse e-mail.</p>
         <div class="fld"><label for="ville">Ville</label><input id="ville" name="ville" type="text" autocomplete="address-level2" value="Abidjan"></div>
         <div class="fld"><label for="pays">Pays</label>
           <select id="pays" name="pays"><option>Côte d'Ivoire</option><option>France</option><option>États-Unis</option><option>Canada</option><option>Royaume-Uni</option><option>Espagne</option><option>Belgique</option><option>Allemagne</option><option>Italie</option><option>Suisse</option><option>Portugal</option><option>Pays-Bas</option><option>Chine</option><option>Émirats arabes unis</option><option>Liban</option><option>Maroc</option><option>Tunisie</option><option>Sénégal</option><option>Mali</option><option>Burkina Faso</option><option>Niger</option><option>Guinée</option><option>Bénin</option><option>Togo</option><option>Ghana</option><option>Nigeria</option><option>Cameroun</option><option>Gabon</option><option>Congo</option><option>RD Congo</option><option>Afrique du Sud</option><option>Brésil</option><option>Autre</option></select></div>
-        <div class="fld full"><label for="budget">Quel budget avez-vous prévu pour votre achat ?</label>
-          <input id="budget" name="budget" type="text" inputmode="text" placeholder="Ex. : 90 000 000 FCFA" autocomplete="off"></div>
+        <div class="fld full"><label for="budget">Quel budget avez-vous prévu pour votre achat ? (en FCFA, chiffres seulement)</label>
+          <input id="budget" name="budget" type="text" inputmode="numeric" placeholder="Ex. : 90 000 000" autocomplete="off"><div class="err" id="e-budget" role="alert"></div></div>
         <div class="fld"><label for="quand">Quand souhaitez-vous commencer votre projet ?</label>
           <select id="quand" name="debut_projet"><option value="">Choisir</option><option>Dès maintenant</option><option>Dans 1 mois</option></select></div>
         <div class="fld"><label for="fin">Comment comptez-vous financer votre achat ?</label>
           <select id="fin" name="financement"><option value="">Choisir</option><option>Avec un paiement échelonné</option><option>Avec un crédit bancaire</option><option>Paiement comptant</option></select></div>
         <div class="fld"><label for="prof">Quelle est votre profession ?</label><input id="prof" name="profession" type="text" autocomplete="organization-title"></div>
         <div class="fld"><label for="emp">Quel est votre employeur / votre entreprise ?</label><input id="emp" name="employeur" type="text" autocomplete="organization"></div>
+        <p class="hint">Indiquez au moins votre profession ou votre employeur.</p>
+        <div class="err full-err" id="e-prof" role="alert"></div>
         <fieldset class="fld full"><legend>Comment souhaitez-vous être accompagné ?</legend>
           <div class="opts">
             <label class="opt-r"><input type="radio" name="accompagnement" value="Je préfère être recontacté par un conseiller BÂTIR S.A" checked><span>Je préfère être recontacté par un conseiller BÂTIR S.A</span></label>
             <label class="opt-r"><input type="radio" name="accompagnement" value="Je souhaite prendre rendez-vous maintenant"><span>Je souhaite prendre rendez-vous maintenant</span></label>
           </div>
         </fieldset>
-        <input type="hidden" name="simulation" id="simval" value="">
         <div class="hp" aria-hidden="true"><label for="site">Ne pas remplir</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
         <div class="submit">
           <div id="formerr" class="formerr" role="alert" hidden></div>
@@ -434,6 +436,6 @@
     </div>
   </div>
 </footer>
-<script src="assets/site.js?v=12" defer></script>
+<script src="assets/site.js?v=14" defer></script>
 </body>
 </html>

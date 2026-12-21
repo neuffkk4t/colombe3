@@ -159,7 +159,6 @@
       $('s-prix').dataset.to=P;$('s-now').dataset.to=now;
       $('s-prix').textContent=nf(P);$('s-now').textContent=nf(now);
       count();
-      $('simval').value='Gamme '+names[P]+' ('+nf(P)+'), '+(m==='ech'?'paiement échelonné':'prêt bancaire')+', à prévoir pour démarrer : '+nf(now);
     }
     var seen={},anim=!matchMedia('(prefers-reduced-motion: reduce)').matches;
     // Les montants comptent jusqu'à leur valeur : au changement de choix (depuis l'ancienne valeur) et à chaque arrivée sur le simulateur (depuis zéro)
@@ -193,16 +192,30 @@
 
   var form=$('lead');
   function setErr(id,msg,input){$(id).textContent=msg||'';if(input){if(msg)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid')}}
-  function track(){
-    var o={};
-    try{var p=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','offre'].forEach(function(k){if(p.get(k))o[k]=p.get(k)})}catch(e){}
-    return o;
-  }
+  // Le budget n'accepte que des chiffres : tout le reste est retiré à la frappe, et les milliers sont séparés par des espaces
+  var bud=$('budget');
+  bud.addEventListener('input',function(){
+    var d=bud.value.replace(/\D/g,'');
+    bud.value=d.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+    if(d)setErr('e-budget','',bud);
+  });
   function validate(){
-    var ok=true,nom=$('nom'),tel=$('tel'),mail=$('mail');
+    var ok=true,nom=$('nom'),tel=$('tel'),mail=$('mail'),prof=$('prof'),emp=$('emp');
+    var chiffres=tel.value.replace(/\D/g,'');
+    var telOk=chiffres.length>=8, mailOk=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim());
     if(!nom.value.trim()){setErr('e-nom','Indiquez votre nom et prénom.',nom);ok=false}else setErr('e-nom','',nom);
-    if(tel.value.replace(/\D/g,'').length<8){setErr('e-tel','Indiquez un numéro de téléphone valide.',tel);ok=false}else setErr('e-tel','',tel);
-    if(mail.value&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value)){setErr('e-mail','Cette adresse e-mail semble incorrecte.',mail);ok=false}else setErr('e-mail','',mail);
+    // au moins un moyen de contact : un téléphone valide ou un e-mail valide
+    var aucun=!tel.value.trim()&&!mail.value.trim();
+    if(aucun){setErr('e-tel','Indiquez un téléphone ou un e-mail.',tel);setErr('e-mail','Indiquez un e-mail ou un téléphone.',mail);ok=false}
+    else{
+      if(tel.value.trim()&&!telOk){setErr('e-tel','Ce numéro semble incomplet (8 chiffres minimum).',tel);ok=false}else setErr('e-tel','',tel);
+      if(mail.value.trim()&&!mailOk){setErr('e-mail','Cette adresse e-mail semble incorrecte.',mail);ok=false}else setErr('e-mail','',mail);
+    }
+    // budget : chiffres seulement
+    if(bud.value&&/[^\d\s]/.test(bud.value)){setErr('e-budget','Le budget ne peut contenir que des chiffres.',bud);ok=false}else setErr('e-budget','',bud);
+    // au moins la profession ou l'employeur
+    if(!prof.value.trim()&&!emp.value.trim()){setErr('e-prof','Indiquez votre profession ou votre employeur.',prof);emp.setAttribute('aria-invalid','true');ok=false}
+    else{setErr('e-prof','',prof);emp.removeAttribute('aria-invalid')}
     var c=$('consent');
     if(!c.checked){setErr('e-consent','Cochez cette case pour que nous puissions vous contacter.',c);ok=false}else setErr('e-consent','',c);
     return ok;
@@ -226,7 +239,6 @@
     fd.forEach(function(v,k){if(k!=='site')data[k]=String(v).trim()});
     data.horodateur=new Date().toISOString();
     data.page='Cité Colombe III';
-    Object.assign(data,track());
     var btn=$('send');btn.disabled=true;btn.textContent='Envoi en cours…';
     try{
       var res=await save(data);
