@@ -144,6 +144,10 @@ details[open] summary::after{transform:rotate(45deg)}
 .tier li.inh{color:var(--muted)}
 .tier li.inh::before{background:var(--line)}
 .tier .btn{margin-top:30px;align-self:flex-start}
+.tier-more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.7,.2,1),opacity .35s;opacity:0}
+.tier-more>div{overflow:hidden;min-height:0}
+.tier.open .tier-more{grid-template-rows:1fr;opacity:1}
+@media(prefers-reduced-motion:reduce){.tier-more{transition:none}}
 @media(max-width:900px){.tiers{grid-template-columns:1fr}.tier{border-right:0;border-bottom:1px solid var(--line)}.tier:last-child{border-bottom:0}}
 .opt{margin-top:28px;color:var(--muted);font-size:15.5px;max-width:48em}
 .opt b{color:var(--fg)}
@@ -417,3 +421,12 @@ fieldset.fld{border:0;margin:0;padding:0}
 .consent input{width:20px;height:20px;min-height:0;margin-top:2px;accent-color:#FF6501;flex:none}
 .consent a{color:var(--warm)}
 .foot .legal-links{display:flex;gap:20px}.foot .legal-links a{color:var(--inv-muted);text-decoration:none}.foot .legal-links a:hover{color:var(--inv-fg)}
+
+/* Partenaires */
+.partners{list-style:none;margin:clamp(28px,4vw,44px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.partners li{height:80px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;display:flex;align-items:center;transition:transform .25s,box-shadow .25s}
+.partners li:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(3,27,48,.12)}
+.partners img{display:block;height:80px;width:auto;max-width:300px}
+.partners .txt{padding:0 26px}
+.partners .txt span{font:700 18px/1 var(--f-display);letter-spacing:.16em;color:#0A1F33}
+@media(max-width:600px){.partners{gap:10px}.partners li,.partners img{height:64px}}

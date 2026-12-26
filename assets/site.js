@@ -69,7 +69,7 @@
     }
     // Apparition des titres, cartes et listes au défilement (seulement ce qui est sous l'écran au chargement)
     var vh0=window.innerHeight;
-    var singles=['.sec .eyebrow','.sec .h2','.sec .lead','.plans h3','.plans > p','.imagine h2','.vcta','.sim','.sched','.metiers','.about .logo'];
+    var singles=['.sec .eyebrow','.sec .h2','.sec .lead','.plans h3','.plans > p','.imagine h2','.vcta','.sim','.partners','.sched','.metiers','.about .logo'];
     var groups=['.tiles > li','.stats > .stat','.feat > li','.plan-grid > *','.pts > li','.tiers > *','.steps > *','.sched .bar','.pay-notes > div','.timeline > .tl','.trio > *'];
     var io=('IntersectionObserver' in window)?new IntersectionObserver(function(en){
       // L'animation se rejoue à chaque retour : entrée = visible, sortie complète de l'écran = prêt à rejouer
@@ -140,24 +140,44 @@
   (function(){
     var box=document.getElementById('simulateur');if(!box)return;
     var nf=function(n){return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f')+'\u00a0FCFA'};
+    // Gammes : le premier clic déroule les détails, le second mène au formulaire avec la gamme déjà choisie dans le simulateur
+    [].slice.call(document.querySelectorAll('.tier-btn')).forEach(function(b){
+      b.addEventListener('click',function(ev){
+        var t=b.closest('.tier');
+        if(!t.classList.contains('open')){
+          ev.preventDefault();t.classList.add('open');b.setAttribute('aria-expanded','true');b.textContent='Continuer avec '+b.dataset.nom;
+        }else{
+          var r=document.querySelector('[name=g][value="'+b.dataset.g+'"]');
+          if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}
+        }
+      });
+    });
     var names={75000000:'Standard',90000000:'Premium',110000000:'Majestic'};
     var steps=[['Apport, sous 15 jours',.2],['Superstructure',.3],['Hors d\'eau',.2],['Hors d\'air',.2],['Finitions intérieures',.05],['Remise des clés',.05]];
+    // Nombre de mois entre aujourd'hui et la fin de l'année choisie (versements à partir du mois suivant)
+    function mois(an){var d=new Date();return (an-d.getFullYear())*12+(12-(d.getMonth()+1))}
+    var RYTHMES=[['Chaque mois',1],['Tous les 2 mois',2],['Chaque trimestre',3],['Chaque semestre',6]];
     function calc(){
-      var P=+box.querySelector('[name=g]:checked').value,m=box.querySelector('[name=m]:checked').value,L=[],now,txt;
-      var fr=400000;
+      var P=+box.querySelector('[name=g]:checked').value,m=box.querySelector('[name=m]:checked').value,L=[],now;
+      var fr=400000,ap=P*.2,solde=P*.8;
+      $('f-ech').hidden=(m!=='ech');
+      L.push(['Frais de dossier, à l\'ouverture',fr]);
+      L.push(['Apport, sous 15 jours (20\u00a0%)',ap]);
       if(m==='ech'){
-        steps.forEach(function(t){L.push([t[0]+' ('+Math.round(t[1]*100)+'\u00a0%)',P*t[1]])});
-        now=fr+P*.2;
+        var n=mois(+box.querySelector('[name=e]:checked').value);
+        L.push(['Solde à étaler (80\u00a0%)',solde]);
+        RYTHMES.forEach(function(r){
+          var k=Math.floor(n/r[1]);if(k<1)return;
+          L.push([r[0]+', '+k+' versements',Math.round(solde/k)]);
+        });
       }else{
-        L.push(['Apport, sous 15 jours (20\u00a0%)',P*.2]);
-        L.push(['Complément avant la procédure (10\u00a0%)',P*.1]);
-        L.push(['Prêt bancaire (70\u00a0%)',P*.7]);
-        now=fr+P*.2;
+        L.push(['Prêt bancaire (80\u00a0%)',solde]);
       }
-      L.unshift(['Frais de dossier, à l\'ouverture',fr]);
+      now=fr+ap;
       $('s-list').innerHTML=L.map(function(x){return '<li><span>'+x[0]+'</span><b data-to="'+x[1]+'">'+nf(x[1])+'</b></li>'}).join('');
       $('s-prix').dataset.to=P;$('s-now').dataset.to=now;
       $('s-prix').textContent=nf(P);$('s-now').textContent=nf(now);
+      $('s-note').textContent=m==='ech'?"Frais de notaire en plus. Montants indicatifs : le solde est réparti en versements égaux jusqu'à la fin de l'année choisie.":"Frais de notaire en plus. Le prêt est accordé par nos partenaires bancaires.";
       count();
     }
     var seen={},anim=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -199,6 +219,26 @@
     bud.value=d.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
     if(d)setErr('e-budget','',bud);
   });
+  // Contrôle du texte libre (profession, employeur) : refuse le remplissage évident, sans liste de métiers qui limiterait
+  var VIDES=['rien','non','aucun','aucune','test','tests','ras','neant','na','nul','xxx','azerty','qwerty','qsdf','asdf','jsp','abc','aaa','none','nothing'];
+  function texteOk(v){
+    var b=v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+    if(VIDES.indexOf(b)>-1)return false;                               // mots de remplissage
+    var nb=(v.match(/\p{L}/gu)||[]).length,sansEsp=v.replace(/\s/g,'').length;
+    var sigle=/^[A-ZÀ-Ý]{2,6}$/.test(v.replace(/[\s.]/g,''));            // BTP, SIB, ONU
+    if(nb<3&&!sigle)return false;                                      // trop court
+    if(nb<sansEsp/2)return false;                                      // surtout des chiffres ou des signes
+    var mots=b.split(/\s+/).filter(function(m){return m.replace(/\d/g,'').length>0});
+    for(var i=0;i<mots.length;i++){
+      var m=mots[i];
+      if(/(.)\1\1/.test(m))return false;                              // 3 fois la même lettre de suite
+      var lettres=m.replace(/\d/g,'');
+      var estSigle=v.split(/\s+/).some(function(o){return o.length>1&&o.length<=6&&o===o.toUpperCase()&&o.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')===m});
+      if(lettres.length>=4&&!estSigle&&!/[aeiouy]/.test(lettres))return false;  // aucun voyelle : clavier écrasé
+      if(/[bcdfghjklmnpqrstvwxz]{6,}/.test(lettres))return false;     // plus de 5 consonnes d'affilée
+    }
+    return true;
+  }
   function validate(){
     var ok=true,nom=$('nom'),tel=$('tel'),mail=$('mail'),prof=$('prof'),emp=$('emp');
     var chiffres=tel.value.replace(/\D/g,'');
@@ -213,8 +253,15 @@
     }
     // budget : chiffres seulement
     if(bud.value&&/[^\d\s]/.test(bud.value)){setErr('e-budget','Le budget ne peut contenir que des chiffres.',bud);ok=false}else setErr('e-budget','',bud);
-    // au moins la profession ou l'employeur
-    if(!prof.value.trim()&&!emp.value.trim()){setErr('e-prof','Indiquez votre profession ou votre employeur.',prof);emp.setAttribute('aria-invalid','true');ok=false}
+    // au moins la profession ou l'employeur, et ce qui est rempli doit être un texte compréhensible
+    var pv=prof.value.trim(),ev=emp.value.trim();
+    var pMauvais=pv&&!texteOk(pv),eMauvais=ev&&!texteOk(ev);
+    if(!pv&&!ev){setErr('e-prof','Indiquez votre profession ou votre employeur.',prof);emp.setAttribute('aria-invalid','true');ok=false}
+    else if(pMauvais||eMauvais){
+      setErr('e-prof','Ce texte ne semble pas être une profession ou un employeur. Vérifiez votre saisie.',pMauvais?prof:null);
+      if(!pMauvais)prof.removeAttribute('aria-invalid');
+      if(eMauvais)emp.setAttribute('aria-invalid','true');else emp.removeAttribute('aria-invalid');
+      ok=false}
     else{setErr('e-prof','',prof);emp.removeAttribute('aria-invalid')}
     var c=$('consent');
     if(!c.checked){setErr('e-consent','Cochez cette case pour que nous puissions vous contacter.',c);ok=false}else setErr('e-consent','',c);
